@@ -1,0 +1,46 @@
+# Bytecode / cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Ambientes virtuais
+.venv/
+venv/
+env/
+ENV/
+
+# Dependências e build
+dist/
+build/
+*.egg-info/
+.eggs/
+
+# Logs e dados temporários
+*.log
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Ferramentas
+.mypy_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.pyre/
+.pytype/
+
+# IDE/Editor
+.vscode/
+*.code-workspace
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+
+# Docker
+*.pid
+.docker/
+docker-local/
+
+.env
+.env.*

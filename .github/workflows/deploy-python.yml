@@ -1,0 +1,46 @@
+name: Build & Deploy FastAPI to Azure App Service (OIDC)
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  build-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Garantia para CRLF no Windows (Procfile e scripts)
+      - name: Normalize line endings
+        run: |
+          if [ -f Procfile ]; then sed -i 's/\r$//' Procfile; fi
+          if [ -f startup.sh ]; then sed -i 's/\r$//' startup.sh; chmod +x startup.sh; fi
+
+      # (Opcional) Validação rápida do projeto: checar se requirements.txt existe
+      - name: Check requirements.txt
+        run: |
+          test -f requirements.txt || (echo "requirements.txt não encontrado!" && exit 1)
+
+      # Empacota o app (exclui pastas inúteis)
+      - name: Prepare package (zip)
+        run: |
+          zip -r app.zip . \
+            -x ".git/*" ".github/*" "__pycache__/*" ".venv/*" "*.pyc" "*.log"
+
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Deploy to Web App (Python)
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: app-python-dev-IS-001
+          package: app.zip
